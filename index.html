@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>EmbedGen</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --rose:    #e8637a;
+    --rose-lt: #f2a0b0;
+    --blush:   #fdf0f3;
+    --petal:   #fce8ed;
+    --petal2:  #fad4df;
+    --sage:    #8aab8e;
+    --sage-lt: #c2d9c4;
+    --cream:   #fffaf8;
+    --ink:     #2d1a22;
+    --muted:   #9b7b86;
+    --border:  #f0d8e0;
+    --surface: #fff5f7;
+    --mono:    'DM Mono', monospace;
+    --serif:   'Playfair Display', serif;
+    --sans:    'DM Sans', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SVG floral corners ── */
+  .bg-florals {
+    position: fixed; inset: 0;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .bg-florals svg { position: absolute; opacity: 0.12; }
+  .bf-1 { top:-60px;   left:-60px;   width:320px; animation: sway  9s ease-in-out infinite; }
+  .bf-2 { top:8%;      right:-80px;  width:260px; animation: sway 11s ease-in-out infinite 2s; }
+  .bf-3 { bottom:4%;   left:-40px;   width:280px; animation: sway 10s ease-in-out infinite 1s; }
+  .bf-4 { bottom:-50px;right:-50px;  width:340px; animation: sway  8s ease-in-out infinite 3s; }
+  .bf-5 { top:42%;     left:48%;     width:110px; opacity:.06; animation: sway 13s ease-in-out infinite .5s; }
+
+  @keyframes sway {
+    0%,100% { transform: rotate(0deg)  scale(1); }
+    33%      { transform: rotate(4deg)  scale(1.03); }
+    66%      { transform: rotate(-3deg) scale(.98); }
+  }
+
+  /* ── Layout ── */
+  .app {
+    position: relative; z-index: 1;
+    max-width: 860px; margin: 0 auto;
+    padding: 48px 24px 100px;
+  }
+
+  /* ── Header ── */
+  header { text-align: center; margin-bottom: 52px; }
+
+  .header-flower {
+    font-size: 44px; line-height: 1; margin-bottom: 12px;
+    display: block;
+    animation: bloomIn .8s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes bloomIn {
+    from { transform: scale(.2) rotate(-20deg); opacity: 0; }
+    to   { transform: scale(1)  rotate(0deg);   opacity: 1; }
+  }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 6vw, 3.8rem);
+    font-weight: 700; line-height: 1.08;
+    letter-spacing: -.01em; color: var(--ink); margin-bottom: 10px;
+  }
+  h1 em { font-style: italic; color: var(--rose); }
+
+  .subtitle {
+    font-family: var(--mono); font-size: 12px;
+    letter-spacing: .1em; color: var(--muted); text-transform: uppercase;
+  }
+
+  .header-divider {
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; margin-top: 20px; color: var(--rose-lt); font-size: 18px;
+  }
+  .header-divider::before,
+  .header-divider::after {
+    content: ''; flex: 1; max-width: 120px; height: 1px;
+  }
+  .header-divider::before { background: linear-gradient(to right,  transparent, var(--petal2)); }
+  .header-divider::after  { background: linear-gradient(to left,   transparent, var(--petal2)); }
+
+  /* ── Cards ── */
+  .card {
+    background: #fff; border: 1.5px solid var(--border);
+    border-radius: 20px; padding: 28px 32px; margin-bottom: 18px;
+    box-shadow: 0 2px 18px rgba(232,99,122,.06);
+    transition: box-shadow .25s, border-color .25s;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--rose), var(--rose-lt), var(--sage-lt));
+    opacity: 0; transition: opacity .3s;
+  }
+  .card:focus-within::before { opacity: 1; }
+  .card:focus-within { border-color: var(--rose-lt); box-shadow: 0 4px 28px rgba(232,99,122,.12); }
+
+  .card-title {
+    font-family: var(--serif); font-size: 13px; font-weight: 600;
+    color: var(--muted); letter-spacing: .06em; text-transform: uppercase;
+    margin-bottom: 20px; display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .petal-icon { font-size: 15px; }
+
+  /* ── Form ── */
+  .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media(max-width:580px){ .row-2 { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  .field-label {
+    font-family: var(--mono); font-size: 10.5px;
+    letter-spacing: .08em; color: var(--muted); text-transform: uppercase;
+  }
+
+  select, input[type="text"], input[type="password"] {
+    width: 100%; background: var(--blush); border: 1.5px solid var(--border);
+    color: var(--ink); font-family: var(--sans); font-size: 13.5px;
+    padding: 11px 16px; border-radius: 12px; outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    appearance: none; -webkit-appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239b7b86' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center;
+    background-color: var(--blush); padding-right: 36px; cursor: pointer;
+  }
+  select:focus, input:focus {
+    border-color: var(--rose); background: #fff;
+    box-shadow: 0 0 0 3px rgba(232,99,122,.1);
+  }
+  select option { background: #fff; color: var(--ink); }
+
+  .api-key-wrap { position: relative; }
+  .api-key-wrap input { padding-right: 46px; }
+  .toggle-vis {
+    position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+    background: none; border: none; cursor: pointer; color: var(--muted);
+    display: flex; align-items: center; transition: color .2s; padding: 4px;
+  }
+  .toggle-vis:hover { color: var(--rose); }
+
+  /* ── MedGemma note ── */
+  .medgemma-note {
+    display: none; margin-top: 14px; padding: 12px 16px;
+    background: var(--petal); border: 1.5px solid var(--rose-lt);
+    border-radius: 12px; font-family: var(--mono); font-size: 11.5px;
+    color: var(--muted); line-height: 1.65;
+  }
+  .medgemma-note strong { color: var(--rose); }
+  .medgemma-note .row-3 {
+    display: grid; grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px; margin-top: 12px;
+  }
+  @media(max-width:580px){ .medgemma-note .row-3 { grid-template-columns: 1fr; } }
+
+  /* ── Drop zone ── */
+  .drop-zone {
+    border: 2px dashed var(--petal2); border-radius: 16px;
+    padding: 44px 20px; text-align: center; cursor: pointer;
+    transition: all .25s; position: relative; background: var(--blush);
+  }
+  .drop-zone:hover, .drop-zone.dragover {
+    border-color: var(--rose); background: var(--petal);
+  }
+  .drop-zone input[type="file"] {
+    position: absolute; inset: 0; opacity: 0;
+    cursor: pointer; width: 100%; height: 100%; border: none; padding: 0;
+  }
+  .drop-flower {
+    font-size: 40px; margin-bottom: 12px; display: block;
+    transition: transform .3s;
+  }
+  .drop-zone:hover .drop-flower { transform: scale(1.15) rotate(10deg); }
+  .drop-title { font-family: var(--serif); font-size: 16px; color: var(--ink); margin-bottom: 5px; }
+  .drop-sub   { font-family: var(--mono);  font-size: 11px; color: var(--muted); margin-bottom: 14px; }
+
+  .file-types { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .ft {
+    font-family: var(--mono); font-size: 10px;
+    padding: 3px 9px; border-radius: 100px;
+    background: #fff; border: 1px solid var(--border); color: var(--muted);
+  }
+
+  .file-info {
+    display: none; align-items: center; gap: 12px;
+    background: var(--petal); border: 1.5px solid var(--rose-lt);
+    border-radius: 12px; padding: 12px 16px; margin-top: 14px;
+  }
+  .file-info.visible { display: flex; }
+  .file-info-name { font-family: var(--mono); font-size: 12.5px; color: var(--rose); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-info-size { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .remove-file { background: none; border: none; cursor: pointer; color: var(--muted); font-size: 16px; transition: color .2s; }
+  .remove-file:hover { color: var(--rose); }
+
+  /* ── Generate button ── */
+  .generate-btn {
+    width: 100%; padding: 17px;
+    background: linear-gradient(135deg, var(--rose), #c94c67);
+    border: none; border-radius: 14px; color: #fff;
+    font-family: var(--serif); font-style: italic; font-size: 17px; font-weight: 600;
+    cursor: pointer;
+    transition: opacity .2s, transform .15s, box-shadow .25s;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    margin-top: 6px;
+    box-shadow: 0 6px 24px rgba(232,99,122,.35);
+    position: relative; overflow: hidden;
+  }
+  .generate-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg,rgba(255,255,255,.15),transparent);
+    pointer-events: none;
+  }
+  .generate-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(232,99,122,.45); }
+  .generate-btn:active:not(:disabled){ transform: translateY(0); }
+  .generate-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; transform: none; }
+
+  .spinner {
+    width: 17px; height: 17px;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+    border-radius: 50%; animation: spin .7s linear infinite; display: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Error ── */
+  .error-box {
+    display: none;
+    background: rgba(232,99,122,.07); border: 1.5px solid rgba(232,99,122,.3);
+    border-radius: 12px; padding: 13px 18px;
+    font-family: var(--mono); font-size: 12px; color: var(--rose); margin-top: 14px;
+  }
+  .error-box.visible { display: block; }
+
+  /* ── Output ── */
+  .output-section { display: none; margin-top: 18px; }
+  .output-section.visible { display: block; }
+
+  .output-header {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 14px; margin-bottom: 16px;
+  }
+
+  .stats { display: flex; gap: 20px; }
+  .stat { text-align: center; }
+  .stat-val { font-family: var(--serif); font-size: 22px; font-weight: 700; color: var(--rose); line-height: 1; }
+  .stat-key { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .07em; text-transform: uppercase; margin-top: 3px; }
+
+  .output-actions { display: flex; gap: 8px; }
+  .btn-sm {
+    font-family: var(--mono); font-size: 11px;
+    padding: 8px 14px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--blush);
+    color: var(--muted); cursor: pointer;
+    transition: all .15s; display: flex; align-items: center; gap: 5px;
+  }
+  .btn-sm:hover { border-color: var(--rose); color: var(--rose); background: var(--petal); }
+  .btn-sm.ok { border-color: var(--sage); color: var(--sage); }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--border), transparent);
+    margin: 16px 0;
+  }
+
+  .output-scroll {
+    background: var(--blush); border: 1.5px solid var(--border);
+    border-radius: 14px; max-height: 320px; overflow-y: auto;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.65; color: var(--muted);
+  }
+
+  .chunk-block { padding: 14px 20px; border-bottom: 1px solid var(--border); }
+  .chunk-block:last-child { border-bottom: none; }
+  .chunk-idx { font-size: 10px; letter-spacing: .08em; color: var(--rose); margin-bottom: 5px; text-transform: uppercase; }
+  .chunk-vec { word-break: break-all; color: #b89ba4; }
+  .chunk-vec em { color: var(--rose); font-style: normal; }
+
+  /* ── Source tabs ── */
+  .source-tabs {
+    display: flex; gap: 6px; margin-bottom: 20px;
+  }
+  .tab-btn {
+    flex: 1; padding: 9px 14px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--blush);
+    color: var(--muted); font-family: var(--sans); font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab-btn:hover { border-color: var(--rose-lt); color: var(--ink); }
+  .tab-btn.active {
+    background: var(--petal); border-color: var(--rose);
+    color: var(--rose); font-weight: 600;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Paste text area ── */
+  textarea#pasteText {
+    width: 100%; min-height: 180px; resize: vertical;
+    background: var(--blush); border: 1.5px solid var(--border);
+    color: var(--ink); font-family: var(--sans); font-size: 13.5px; line-height: 1.65;
+    padding: 14px 16px; border-radius: 12px; outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    appearance: none;
+  }
+  textarea#pasteText::placeholder { color: var(--muted); }
+  textarea#pasteText:focus {
+    border-color: var(--rose); background: #fff;
+    box-shadow: 0 0 0 3px rgba(232,99,122,.1);
+  }
+
+  .paste-meta {
+    display: flex; justify-content: flex-end; margin-top: 7px;
+    font-family: var(--mono); font-size: 10.5px; color: var(--muted); gap: 14px;
+  }
+  .paste-meta span strong { color: var(--rose); }
+
+  /* ── Auto-chunking info bar ── */
+  .chunk-info-bar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: var(--petal); border: 1.5px solid var(--rose-lt);
+    border-radius: 14px; padding: 13px 20px; margin-bottom: 18px;
+    font-family: var(--mono); font-size: 12px; color: var(--muted);
+  }
+  .chunk-info-label {
+    font-weight: 500; color: var(--rose); margin-right: 4px; letter-spacing: .04em;
+  }
+  .chunk-info-item strong { color: var(--ink); }
+  .chunk-info-sep { color: var(--petal2); }
+
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--petal2); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- SVG corner florals -->
+<div class="bg-florals">
+  <svg class="bf-1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#e8637a"><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(0   100 100)"/><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(45  100 100)"/><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(90  100 100)"/><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(135 100 100)"/><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(180 100 100)"/><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(225 100 100)"/><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(270 100 100)"/><ellipse cx="100" cy="60" rx="28" ry="42" transform="rotate(315 100 100)"/><circle cx="100" cy="100" r="22"/></g></svg>
+  <svg class="bf-2" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#c94c67"><ellipse cx="100" cy="62" rx="22" ry="38" transform="rotate(0   100 100)"/><ellipse cx="100" cy="62" rx="22" ry="38" transform="rotate(60  100 100)"/><ellipse cx="100" cy="62" rx="22" ry="38" transform="rotate(120 100 100)"/><ellipse cx="100" cy="62" rx="22" ry="38" transform="rotate(180 100 100)"/><ellipse cx="100" cy="62" rx="22" ry="38" transform="rotate(240 100 100)"/><ellipse cx="100" cy="62" rx="22" ry="38" transform="rotate(300 100 100)"/><circle cx="100" cy="100" r="18"/></g></svg>
+  <svg class="bf-3" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#8aab8e"><ellipse cx="100" cy="58" rx="20" ry="36" transform="rotate(0   100 100)"/><ellipse cx="100" cy="58" rx="20" ry="36" transform="rotate(72  100 100)"/><ellipse cx="100" cy="58" rx="20" ry="36" transform="rotate(144 100 100)"/><ellipse cx="100" cy="58" rx="20" ry="36" transform="rotate(216 100 100)"/><ellipse cx="100" cy="58" rx="20" ry="36" transform="rotate(288 100 100)"/><circle cx="100" cy="100" r="16"/></g></svg>
+  <svg class="bf-4" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#f2a0b0"><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(0   100 100)"/><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(45  100 100)"/><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(90  100 100)"/><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(135 100 100)"/><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(180 100 100)"/><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(225 100 100)"/><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(270 100 100)"/><ellipse cx="100" cy="60" rx="26" ry="40" transform="rotate(315 100 100)"/><circle cx="100" cy="100" r="20"/></g></svg>
+  <svg class="bf-5" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g fill="#e8637a"><ellipse cx="100" cy="65" rx="18" ry="32" transform="rotate(0   100 100)"/><ellipse cx="100" cy="65" rx="18" ry="32" transform="rotate(60  100 100)"/><ellipse cx="100" cy="65" rx="18" ry="32" transform="rotate(120 100 100)"/><ellipse cx="100" cy="65" rx="18" ry="32" transform="rotate(180 100 100)"/><ellipse cx="100" cy="65" rx="18" ry="32" transform="rotate(240 100 100)"/><ellipse cx="100" cy="65" rx="18" ry="32" transform="rotate(300 100 100)"/><circle cx="100" cy="100" r="14"/></g></svg>
+</div>
+
+<div class="app">
+
+  <header>
+    <span class="header-flower">🌸</span>
+    <h1>Embed<em>Gen</em></h1>
+    <p class="subtitle">text embeddings</p>
+    <div class="header-divider">🌷</div>
+  </header>
+
+  <!-- Model + API Key -->
+  <div class="card">
+    <div class="card-title"><span class="petal-icon">🌼</span> Model Configuration</div>
+    <div class="row-2">
+      <div class="field">
+        <div class="field-label">Embedding Model</div>
+        <select id="modelSelect" onchange="onModelChange()">
+          <optgroup label="OpenAI">
+            <option value="openai|text-embedding-3-small">OpenAI — text-embedding-3-small</option>
+            <option value="openai|text-embedding-3-large">OpenAI — text-embedding-3-large</option>
+            <option value="openai|text-embedding-ada-002">OpenAI — text-embedding-ada-002</option>
+          </optgroup>
+          <optgroup label="Cohere">
+            <option value="cohere|embed-english-v3.0">Cohere — embed-english-v3.0</option>
+            <option value="cohere|embed-multilingual-v3.0">Cohere — embed-multilingual-v3.0</option>
+          </optgroup>
+          <optgroup label="Google Gemini">
+            <option value="google|text-embedding-004">Google — text-embedding-004</option>
+          </optgroup>
+          <optgroup label="Google MedGemma">
+            <option value="medgemma|medgemma-27b-it">MedGemma — medgemma-27b-it (Vertex AI)</option>
+          </optgroup>
+          <optgroup label="Mistral">
+            <option value="mistral|mistral-embed">Mistral — mistral-embed</option>
+          </optgroup>
+          <optgroup label="Voyage AI">
+            <option value="voyage|voyage-3">Voyage AI — voyage-3</option>
+            <option value="voyage|voyage-3-lite">Voyage AI — voyage-3-lite</option>
+          </optgroup>
+          <optgroup label="Nomic">
+            <option value="nomic|nomic-embed-text-v1.5">Nomic — nomic-embed-text-v1.5</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="field">
+        <div class="field-label">API Key / Access Token</div>
+        <div class="api-key-wrap">
+          <input type="password" id="apiKey" placeholder="Paste your API key…" autocomplete="off"/>
+          <button class="toggle-vis" onclick="toggleApiVis()" title="Show/hide">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MedGemma extra fields -->
+    <div class="medgemma-note" id="medgemmaNote">
+      🌿 <strong>MedGemma</strong> runs on <strong>Google Cloud Vertex AI</strong>. Paste your Vertex AI <em>access token</em> above and fill in your project details below.
+      <div class="row-3">
+        <div class="field">
+          <div class="field-label">GCP Project ID</div>
+          <input type="text" id="gcpProject" placeholder="my-gcp-project"/>
+        </div>
+        <div class="field">
+          <div class="field-label">Location</div>
+          <input type="text" id="gcpLocation" placeholder="us-central1"/>
+        </div>
+        <div class="field">
+          <div class="field-label">Vertex Endpoint ID</div>
+          <input type="text" id="vertexEndpoint" placeholder="123456789"/>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Source: File or Paste -->
+  <div class="card">
+    <div class="card-title"><span class="petal-icon">🌺</span> Text Source</div>
+
+    <!-- Tab switcher -->
+    <div class="source-tabs">
+      <button class="tab-btn active" id="tabFile" onclick="switchTab('file')">📄 Upload File</button>
+      <button class="tab-btn"        id="tabPaste" onclick="switchTab('paste')">✍️ Paste Text</button>
+    </div>
+
+    <!-- File panel -->
+    <div class="tab-panel active" id="panelFile">
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept=".json,.txt,.csv,.md,.xml,.html,.htm" onchange="handleFile(this.files[0])"/>
+        <span class="drop-flower">💐</span>
+        <div class="drop-title">Drop your file here, or click to browse</div>
+        <div class="drop-sub">Text will be extracted automatically</div>
+        <div class="file-types">
+          <span class="ft">.json</span><span class="ft">.txt</span><span class="ft">.csv</span>
+          <span class="ft">.md</span><span class="ft">.xml</span><span class="ft">.html</span>
+        </div>
+      </div>
+      <div class="file-info" id="fileInfo">
+        <span style="font-size:18px">🌸</span>
+        <span class="file-info-name" id="fileName"></span>
+        <span class="file-info-size" id="fileSize"></span>
+        <button class="remove-file" onclick="removeFile()" title="Remove">✕</button>
+      </div>
+    </div>
+
+    <!-- Paste panel -->
+    <div class="tab-panel" id="panelPaste">
+      <textarea id="pasteText" placeholder="Paste or type your text here…" oninput="onPasteInput()"></textarea>
+      <div class="paste-meta">
+        <span>chars <strong id="pasteCharCount">0</strong></span>
+        <span>words <strong id="pasteWordCount">0</strong></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auto-chunking info -->
+  <div class="chunk-info-bar" id="chunkInfoBar">
+    <span class="chunk-info-label">🌿 Auto chunking</span>
+    <span class="chunk-info-item">size <strong id="infoChunkSize">—</strong></span>
+    <span class="chunk-info-sep">·</span>
+    <span class="chunk-info-item">overlap <strong id="infoChunkOverlap">—</strong></span>
+    <span class="chunk-info-sep">·</span>
+    <span class="chunk-info-item">max tokens <strong id="infoMaxTokens">—</strong></span>
+  </div>
+
+  <!-- Generate -->
+  <button class="generate-btn" id="generateBtn" onclick="generate()" disabled>
+    <div class="spinner" id="spinner"></div>
+    <span id="btnText">🌸 Generate Embeddings</span>
+  </button>
+
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Output -->
+  <div class="output-section" id="outputSection">
+    <div class="card">
+      <div class="output-header">
+        <div class="stats">
+          <div class="stat"><div class="stat-val" id="statChunks">—</div><div class="stat-key">Chunks</div></div>
+          <div class="stat"><div class="stat-val" id="statDims">—</div><div class="stat-key">Dims</div></div>
+          <div class="stat"><div class="stat-val" id="statModel">—</div><div class="stat-key">Provider</div></div>
+        </div>
+        <div class="output-actions">
+          <button class="btn-sm" id="copyBtn" onclick="copyJSON()">⎘ Copy JSON</button>
+          <button class="btn-sm" onclick="downloadJSON()">↓ Download</button>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <div class="output-scroll" id="outputScroll"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
